@@ -1,0 +1,43 @@
+# Real-data REFERENCE for all 5 benchmark architectures (added 2026-12-15, author-approved).
+# Evaluation only: official COCO-panoptic weights from each architecture's authors, run on the
+# 98 real canal photos, scored with the same protocol and code as our models.
+# The COCO -> our-class MAPPING is NOT repeated here: reference_coco_5models.py reads it unchanged
+# from configs/coco_reference.yaml (fixed 2026-12-01, before any canal image was seen).
+# Test size = each config's official COCO test setting (nothing overridden).
+
+models:
+  coco_panoptic_fpn_r50:
+    env: panoptic_core
+    kind: panoptic_fpn
+    config: detectron2/configs/COCO-PanopticSegmentation/panoptic_fpn_R_50_3x.yaml      # under sources/core
+    weights: pretrained/reference_coco/model_final_c10459.pkl
+    weights_url: https://dl.fbaipublicfiles.com/detectron2/COCO-PanopticSegmentation/panoptic_fpn_R_50_3x/139514569/model_final_c10459.pkl
+    weights_sha256: 94f12ec85648629a724d8d93b3820aefad3cac0e2f72a8d2348edc79ddfe23b7
+  coco_panoptic_deeplab_r52:
+    env: panoptic_core
+    kind: panoptic_deeplab
+    config: detectron2/projects/Panoptic-DeepLab/configs/COCO-PanopticSegmentation/panoptic_deeplab_R_52_os16_mg124_poly_200k_bs64_crop_640_640_coco_dsconv.yaml
+    weights: pretrained/reference_coco/model_final_5e6da2.pkl
+    weights_url: https://dl.fbaipublicfiles.com/detectron2/PanopticDeepLab/COCO-PanopticSegmentation/panoptic_deeplab_R_52_os16_mg124_poly_200k_bs64_crop_640_640_coco_dsconv/model_final_5e6da2.pkl
+    weights_sha256: 344e426dee09319ea597535b266847ec2f4d4568659271195e600c36c8510f36
+  coco_maskformer_swin_tiny:
+    env: panoptic_core
+    kind: maskformer
+    config: MaskFormer/configs/coco-panoptic/swin/maskformer_panoptic_swin_tiny_bs64_554k.yaml
+    weights: pretrained/reference_coco/model_final_539394.pkl
+    weights_url: https://dl.fbaipublicfiles.com/maskformer/panoptic-coco/maskformer_panoptic_swin_tiny_bs64_554k/model_final_539394.pkl
+    weights_sha256: a3c3adf297ebf31654df1ea1cd2e6fd138911e4eeeae72d572f67f760d87cb9a
+  coco_mask2former_swin_tiny:
+    env: mask2former
+    kind: mask2former
+    config: Mask2Former/configs/coco/panoptic-segmentation/swin/maskformer2_swin_tiny_bs16_50ep.yaml   # under sources/mask2
+    weights: pretrained/reference_coco/model_final_9fd0ae.pkl
+    weights_url: https://dl.fbaipublicfiles.com/maskformer/mask2former/coco/panoptic/maskformer2_swin_tiny_bs16_50ep/model_final_9fd0ae.pkl
+    weights_sha256: 8895db3f1cb71e2be9d6874d8248d1316fa299135aec40f2c50509333d9928a8
+  coco_mask2former_r50:
+    env: mask2former
+    kind: mask2former
+    config: Mask2Former/configs/coco/panoptic-segmentation/maskformer2_R50_bs16_50ep.yaml
+    weights: pretrained/reference_coco/model_final_94dc52.pkl
+    weights_url: https://dl.fbaipublicfiles.com/maskformer/mask2former/coco/panoptic/maskformer2_R50_bs16_50ep/model_final_94dc52.pkl
+    weights_sha256: 2968b3188e9ee51101de0da4345c2a910d4e6c26bbf06fe14c707721a18fa85e

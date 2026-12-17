@@ -1,0 +1,16 @@
+# data, weights, results and environments are not part of this repository
+image_dataset/
+image_dataset_labels_v2/
+models/training/derived_data*/
+models/training/environments/.runtime/
+models/revised/runs*/
+models/revised/results/
+models/revised/out/
+models/revised/pretrained/**/*.pkl
+models/revised/pretrained/**/*.pth
+*.pth
+*.pkl
+*.npz
+__pycache__/
+*.pyc
+*.log

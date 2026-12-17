@@ -1,0 +1,67 @@
+# Five fixed architectures. Optimizer, learning rate, weight decay, warmup,
+# clipping, normalisation and pixel statistics come unchanged from the
+# official config file named here. Only the items listed in
+# aquatic_panoptic/build.py are overridden (data, budget, schedule fractions,
+# class counts, ImageNet weight path, BN instead of SyncBN on one GPU).
+
+models:
+  panoptic_fpn_r50:
+    display_name: Panoptic FPN (ResNet-50-FPN)
+    environment: panoptic_core
+    project: detectron2
+    config: configs/COCO-PanopticSegmentation/panoptic_fpn_R_50_3x.yaml
+    imagenet_weights: msra_R-50.pkl          # detectron2://ImageNetPretrained/MSRA/R-50.pkl
+    backbone_prefix: backbone.bottom_up.
+    dataset_style: separated
+    # official 3x schedule: steps 210k, 250k of 270k
+    lr_step_fractions: [0.7778, 0.9259]
+    # Full-model gradient-norm clipping (not in the official config). Without it the
+    # official SGD setting diverged three times (AMP it 5,218; float32 it 391 and 330):
+    # a single oversized step (grad norm 41 vs typical 1-3) starts a cascade to Inf.
+    # Cap chosen from the measured norms (runs_bench/grad_probe); MaskFormer/Mask2Former
+    # already clip in their official configs. AMP as for the other models (D8).
+    clip_full_model_norm: 10.0
+
+  panoptic_deeplab_r52:
+    display_name: Panoptic-DeepLab (ResNet-50 deep stem, "R-52")
+    environment: panoptic_core
+    project: panoptic_deeplab
+    config: configs/COCO-PanopticSegmentation/panoptic_deeplab_R_52_os16_mg124_poly_200k_bs64_crop_640_640_coco_dsconv.yaml
+    imagenet_weights: deeplab_R-52.pkl       # detectron2://DeepLab/R-52.pkl
+    backbone_prefix: backbone.
+    dataset_style: panoptic
+    lr_step_fractions: []                    # WarmupPolyLR, power 0.9
+
+  maskformer_swin_tiny:
+    display_name: MaskFormer (Swin-Tiny)
+    environment: panoptic_core
+    project: maskformer
+    config: configs/coco-panoptic/swin/maskformer_panoptic_swin_tiny_bs64_554k.yaml
+    imagenet_weights: swin_tiny_patch4_window7_224.pkl   # official Swin-T IN-1k, converted
+    backbone_prefix: backbone.
+    allowed_missing_backbone: ['^backbone\.norm[0-3]\.']  # output norms are new in D2SwinTransformer
+    dataset_style: panoptic
+    # official: step at 369.6k of 554.4k
+    lr_step_fractions: [0.6667]
+
+  mask2former_swin_tiny:
+    display_name: Mask2Former (Swin-Tiny)
+    environment: mask2former
+    project: mask2former
+    config: configs/coco/panoptic-segmentation/swin/maskformer2_swin_tiny_bs16_50ep.yaml
+    imagenet_weights: swin_tiny_patch4_window7_224.pkl
+    backbone_prefix: backbone.
+    allowed_missing_backbone: ['^backbone\.norm[0-3]\.']
+    dataset_style: panoptic
+    # official 50 ep: steps 327,778 and 355,092 of 368,750
+    lr_step_fractions: [0.8889, 0.9630]
+
+  mask2former_r50:
+    display_name: Mask2Former (ResNet-50)
+    environment: mask2former
+    project: mask2former
+    config: configs/coco/panoptic-segmentation/maskformer2_R50_bs16_50ep.yaml
+    imagenet_weights: torchvision_R-50.pkl   # detectron2://ImageNetPretrained/torchvision/R-50.pkl
+    backbone_prefix: backbone.
+    dataset_style: panoptic
+    lr_step_fractions: [0.8889, 0.9630]

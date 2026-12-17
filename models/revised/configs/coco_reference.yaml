@@ -1,0 +1,43 @@
+# Real-data REFERENCE model (decided by the author 2026-12-01). Evaluation only: no training,
+# no tuning, never used for any decision about our models.
+# Official Mask2Former Swin-T trained by its authors on COCO panoptic (real everyday photos,
+# none from our site), run on the 98 real canal photos and scored with the SAME protocol
+# (real_tree_region) and the same code as our models.
+#
+# The class mapping below is fixed BEFORE the model is run on any canal image.
+# COCO panoptic category names (detectron2 builtin_meta.COCO_CATEGORIES) -> our category ids
+#   0 sky, 4 tree, 8 water, 9 land are scored; 5 human, 6 rock, 10 building are not scored
+#   (real "rock" GT is pavement/stone edging and is void in real_tree_region).
+# Unlisted COCO categories -> no prediction (void). For the scored classes this is equivalent to
+# mapping them to any non-scored class (only scored categories are averaged; void predictions
+# and non-scored predictions both leave the scored segments' IoU unchanged).
+
+model:
+  name: coco_m2f_swin_t
+  config: configs/coco/panoptic-segmentation/swin/maskformer2_swin_tiny_bs16_50ep.yaml   # in the Mask2Former source tree
+  weights: pretrained/reference_coco/model_final_9fd0ae.pkl
+  weights_url: https://dl.fbaipublicfiles.com/maskformer/mask2former/coco/panoptic/maskformer2_swin_tiny_bs16_50ep/model_final_9fd0ae.pkl
+  weights_sha256: 8895db3f1cb71e2be9d6874d8248d1316fa299135aec40f2c50509333d9928a8
+  test_size: official            # the authors' COCO inference setting (shortest edge 800, max 1333)
+
+mapping:
+  sky-other-merged: 0
+  tree-merged: 4
+  sea: 8
+  river: 8
+  water-other: 8
+  grass-merged: 9
+  dirt-merged: 9
+  sand: 9
+  gravel: 9
+  mountain-merged: 9
+  playingfield: 9
+  pavement-merged: 6
+  road: 6
+  rock-merged: 6
+  wall-stone: 6
+  person: 5
+  building-other-merged: 10
+  house: 10
+  roof: 10
+  bridge: 10

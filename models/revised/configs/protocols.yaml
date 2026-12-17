@@ -1,0 +1,54 @@
+# Evaluation protocols. Category ids: 0 sky, 1 veg1, 2 veg2, 3 veg3, 4 tree,
+# 5 human, 6 rock, 7 flag, 8 water, 9 land, 10 building.
+# All protocols use standard COCO PQ matching (IoU > 0.5, void rule) and no
+# size filtering. Only the options below differ.
+
+protocols:
+  synthetic_all:
+    status: final
+    description: Synthetic val/test, all 11 classes, standard panoptic quality.
+
+  # ---- Real-image protocols (decision B1/B2, see REVISION_PLAN.md) ----
+  # Visual audit of all 98 real masks found: real "rock" is pavement/stone
+  # edging (no boulders), and real "tree" is ONE merged region per image
+  # covering treelines, trees and bushes.
+  # DECIDED by the author 2026-11-22: primary protocol = real_tree_region
+  # (rock excluded, tree scored as one region), with synthetic_matched_tree_region
+  # as its synthetic counterpart. Scoring-time only: no annotation file is edited.
+  # The variants marked pending are optional sensitivity checks.
+
+  real_as_annotated:
+    status: pending
+    description: Five annotated classes exactly as labelled (tree matched as instances).
+    eval_categories: [0, 4, 6, 8, 9]
+
+  real_tree_region:
+    status: final
+    description: >
+      PRIMARY. Tree evaluated as one vegetation region per image (GT and
+      predicted tree segments merged), rock excluded (real label is pavement).
+    eval_categories: [0, 4, 8, 9]
+    gt_void_categories: [6]
+    merge_categories: [4]
+
+  real_tree_region_vegmerged:
+    status: pending
+    description: Sensitivity only. As real_tree_region, plus predicted veg1-3 relabelled tree.
+    eval_categories: [0, 4, 8, 9]
+    gt_void_categories: [6]
+    merge_categories: [4]
+    pred_category_map: {1: 4, 2: 4, 3: 4}
+
+  # Synthetic counterparts with the identical treatment, for the matched
+  # synthetic-vs-real gap (classes not evaluated on real are void in GT).
+  synthetic_matched_as_annotated:
+    status: pending
+    eval_categories: [0, 4, 6, 8, 9]
+    gt_void_categories: [1, 2, 3, 5, 7, 10]
+
+  synthetic_matched_tree_region:
+    status: final
+    description: PRIMARY synthetic counterpart of real_tree_region (same classes, same tree rule).
+    eval_categories: [0, 4, 8, 9]
+    gt_void_categories: [1, 2, 3, 5, 6, 7, 10]
+    merge_categories: [4]
